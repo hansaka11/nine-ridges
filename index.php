@@ -46,14 +46,15 @@ $siteUrl   = rtrim((string) $cfg['url'], '/');
 $assetV    = (string) (@filemtime(__DIR__ . '/assets/css/style.css') ?: 1);
 
 $ld = [
-    '@context'    => 'https://schema.org',
-    '@type'       => 'Hotel',
-    'name'        => $cfg['name'],
-    'description' => $cfg['description'],
-    'telephone'   => $contact['phone'],
-    'email'       => $contact['email'],
-    'priceRange'  => $cfg['currency'] . min($prices) . '–' . $cfg['currency'] . max($prices),
-    'address'     => [
+    '@context'      => 'https://schema.org',
+    '@type'         => 'Hotel',
+    'name'          => $cfg['name'],
+    'description'   => $cfg['description'],
+    'telephone'     => $contact['phone'],
+    'email'         => $contact['email'],
+    'numberOfRooms' => 12,
+    'priceRange'    => $cfg['currency'] . min($prices) . '–' . $cfg['currency'] . max($prices),
+    'address'       => [
         '@type'           => 'PostalAddress',
         'streetAddress'   => $contact['address'][0] ?? '',
         'addressLocality' => $contact['address'][1] ?? '',
@@ -73,7 +74,7 @@ if ($siteUrl !== '') {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?= e($cfg['title']) ?></title>
 <meta name="description" content="<?= e($cfg['description']) ?>">
-<meta name="theme-color" content="#0E2A25">
+<meta name="theme-color" content="#0B2B36">
 <meta property="og:type" content="website">
 <meta property="og:title" content="<?= e($cfg['title']) ?>">
 <meta property="og:description" content="<?= e($cfg['description']) ?>">
@@ -100,7 +101,6 @@ if ($siteUrl !== '') {
     <a class="nav__brand" href="#top"><?= e($cfg['name']) ?></a>
     <nav class="nav__menu" id="menu" aria-label="Main">
       <a href="#rooms">Rooms</a>
-      <a href="#day">A day here</a>
       <a href="#reserve">Contact</a>
     </nav>
     <a class="btn btn--ember btn--sm nav__cta" href="#reserve"><span>Request<span class="nav__more"> a stay</span></span></a>
@@ -181,7 +181,7 @@ if ($siteUrl !== '') {
   <div class="container">
     <header class="section__head">
       <h2 class="section__title" id="rooms-title">Rooms</h2>
-      <p class="section__intro">Every room looks out over the ridges. They differ in when the light arrives.</p>
+      <p class="section__intro">Twelve rooms in total — choose between air-conditioned comfort or natural lake-breeze non-A/C rooms.</p>
     </header>
 
     <ul class="rooms">
@@ -201,7 +201,7 @@ if ($siteUrl !== '') {
               'attrs'  => ' data-scene="static" data-time="' . e($r['view_time']) . '"',
               'ridges' => [['view', 640, 400, 0.6]],
           ]) ?>
-          <span class="room__caption">The view at <?= $vt ?>&nbsp;<?= $vp ?></span>
+          <span class="room__caption">Lake view at <?= $vt ?>&nbsp;<?= $vp ?></span>
 <?php endif; ?>
         </div>
 
@@ -226,40 +226,16 @@ if ($siteUrl !== '') {
   </div>
 </section>
 
-<!-- ============================================================ A DAY HERE -->
-<section class="section section--paper" id="day" aria-labelledby="day-title">
-  <div class="container day">
-    <header class="day__head">
-      <h2 class="section__title" id="day-title">A day here</h2>
-      <p class="section__intro">Nothing is scheduled for you. This is what happens at the hotel, in the order it happens.</p>
-    </header>
-
-    <ol class="moments">
-<?php foreach ($cfg['day'] as $m): [$ct, $cp] = clock12($m['time']); $extra = $m['tag'] !== 'Included'; ?>
-      <li class="moment" data-minutes="<?= minutes_of($m['time']) ?>">
-        <span class="moment__dot" aria-hidden="true"></span>
-        <time class="moment__time" datetime="<?= e($m['time']) ?>"><?= $ct ?><span><?= $cp ?></span></time>
-        <div class="moment__body">
-          <h3><?= e($m['title']) ?></h3>
-          <p><?= e($m['text']) ?></p>
-        </div>
-        <span class="tag<?= $extra ? ' tag--extra' : '' ?>"><?= e($m['tag']) ?></span>
-      </li>
-<?php endforeach; ?>
-    </ol>
-  </div>
-</section>
-
 <!-- ============================================================ REQUEST -->
 <section class="reserve" id="reserve" aria-labelledby="reserve-title">
   <svg class="reserve__ridge" viewBox="0 0 1440 140" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-    <path d="<?= ridge_path(89, 1440, 140, 0.62, 0.34, 1.7) ?>"/>
+    <path d="<?= ridge_path(89, 1440, 140, 0.62, 0.12, 3.2) ?>"/>
   </svg>
 
   <div class="container reserve__grid">
     <div class="reserve__intro">
       <h2 class="section__title" id="reserve-title">Ask for your dates</h2>
-      <p class="reserve__text">This sends a request, not a booking. We check availability and reply by email <?= e($contact['reply']) ?>.</p>
+      <p class="reserve__text">This sends a request, not a booking. We check room availability and reply by email <?= e($contact['reply']) ?>.</p>
 
       <dl class="contact">
         <div class="contact__row"><dt>Address</dt><dd><?= implode('<br>', array_map('e', $contact['address'])) ?></dd></div>
@@ -306,9 +282,9 @@ if ($siteUrl !== '') {
           <?= field_error($errors, 'guests') ?>
         </div>
         <div class="field">
-          <label for="f-room">Room</label>
+          <label for="f-room">Room type</label>
           <select id="f-room" name="room"<?= aria_invalid($errors, 'room') ?>>
-            <option value="any"<?= $roomSel === 'any' ? ' selected' : '' ?>>No preference</option>
+            <option value="any"<?= $roomSel === 'any' ? ' selected' : '' ?>>No preference (A/C or Non-A/C)</option>
 <?php foreach ($rooms as $r): ?>
             <option value="<?= e($r['id']) ?>"<?= $roomSel === $r['id'] ? ' selected' : '' ?>><?= e($r['name']) ?></option>
 <?php endforeach; ?>

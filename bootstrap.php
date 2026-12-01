@@ -8,7 +8,6 @@ declare(strict_types=1);
 $cfg = require __DIR__ . '/config.php';
 date_default_timezone_set($cfg['timezone']);
 
-// Behind a proxy or CDN the connection to PHP may be plain HTTP even when the visitor uses HTTPS.
 $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
       || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
 
@@ -34,14 +33,14 @@ function e(?string $s): string
     return htmlspecialchars((string) $s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
-/** Keep "32 m²" together on one line. */
+/** Keep "28 m²" together on one line. */
 function nb(string $s): string
 {
     return str_replace(' ', "\u{00A0}", $s);
 }
 
 /**
- * Returns the path of an optional photo from assets/img (hero, east-room, ...)
+ * Returns the path of an optional photo from assets/img (hero, ac-room, non-ac-room)
  * or null when there is none. Supported: avif, webp, jpg, jpeg, png.
  */
 function photo(string $name): ?string
@@ -69,27 +68,27 @@ function minutes_of(string $hhmm): int
     return $h * 60 + $m;
 }
 
-/* ------------------------------------------------- the landscape generator
-   The ridges are drawn from a seed, so every view gets its own silhouettes
-   and they are the same on every visit. Colours come from CSS, not from here. */
+/* ------------------------------------------------- the lakeside generator
+   Top two layers form soft distant treeline silhouettes across the lake;
+   lower four layers form calm, layered lake water and gentle ripples. */
 
-const RIDGE_LAYERS = [
+const LAKE_LAYERS = [
     // [baseline, swell height, waves across, colour mix %, parallax depth]
-    [0.30, 0.15, 1.10,  14, 0.15],
-    [0.42, 0.13, 1.50,  28, 0.30],
-    [0.54, 0.12, 1.90,  42, 0.50],
-    [0.66, 0.10, 2.40,  58, 0.70],
-    [0.78, 0.09, 2.90,  78, 0.90],
-    [0.90, 0.07, 3.50, 100, 1.20],
+    [0.44, 0.045, 1.20,  18, 0.12],  // distant shore treeline
+    [0.50, 0.032, 1.70,  32, 0.22],  // far lake bank
+    [0.55, 0.008, 3.20,  46, 0.35],  // calm waterline horizon
+    [0.66, 0.011, 4.40,  62, 0.55],  // mid-lake water ripple
+    [0.78, 0.014, 5.60,  80, 0.80],  // near-shore ripple
+    [0.90, 0.016, 6.80, 100, 1.05],  // foreground lake water
 ];
 
-/** One smooth ridge line as an SVG path, closed along the bottom edge. */
+/** One smooth horizon or water ripple SVG path, closed along the bottom edge. */
 function ridge_path(int $seed, int $w, int $h, float $base, float $swell, float $waves): string
 {
     mt_srand($seed);
     $phase  = [mt_rand(0, 628) / 100, mt_rand(0, 628) / 100, mt_rand(0, 628) / 100];
-    $margin = 40;   // the line runs past both edges so the parallax shift never shows a gap
-    $steps  = 24;
+    $margin = 40;
+    $steps  = 28;
     $pts    = [];
     for ($i = 0; $i <= $steps; $i++) {
         $x = -$margin + ($w + 2 * $margin) * $i / $steps;
@@ -98,7 +97,7 @@ function ridge_path(int $seed, int $w, int $h, float $base, float $swell, float 
         $pts[] = [$x, $h * $base - $h * $swell * $f];
     }
     $d = sprintf('M%.1f %.1f', $pts[0][0], $pts[0][1]);
-    for ($i = 0; $i < $steps; $i++) {   // Catmull-Rom curve through the points
+    for ($i = 0; $i < $steps; $i++) {
         $p0 = $pts[max($i - 1, 0)];
         $p1 = $pts[$i];
         $p2 = $pts[$i + 1];
@@ -114,10 +113,8 @@ function ridge_path(int $seed, int $w, int $h, float $base, float $swell, float 
 }
 
 /**
- * A sky with sun, moon, stars and layered ridges.
- * main.js sets the colours and the positions of sun and moon for a given time.
- *
- * $o['ridges'] is a list of [variant, viewBox width, viewBox height, waves scale].
+ * A sky with sun, moon, stars, distant shore and shimmering lake water.
+ * main.js sets the colours and positions for any minute of the day.
  */
 function scene(int $seed, array $o = []): string
 {
@@ -145,11 +142,12 @@ function scene(int $seed, array $o = []): string
     foreach ($ridges as [$variant, $w, $h, $scale]) {
         $out .= '<svg class="scene__ridges scene__ridges--' . $variant . '" viewBox="0 0 ' . $w . ' ' . $h
               . '" preserveAspectRatio="none" focusable="false">';
-        foreach (RIDGE_LAYERS as $i => [$base, $swell, $waves, $mix, $depth]) {
+        foreach (LAKE_LAYERS as $i => [$base, $swell, $waves, $mix, $depth]) {
             $out .= '<path style="--m:' . $mix . '%;--k:' . $depth . '" d="'
                   . ridge_path($seed * 31 + $i * 17 + $w, $w, $h, $base, $swell, $waves * $scale) . '"/>';
         }
         $out .= '</svg>';
     }
+    $out .= '<div class="scene__reflection"></div>';
     return $out . '</div>';
 }

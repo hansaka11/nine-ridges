@@ -1,8 +1,8 @@
 /*
-  Nine Ridges: front-end behaviour. Plain JavaScript, no libraries.
+  Sakaly Lake View: front-end behaviour. Plain JavaScript, no libraries.
 
-    1. Sky      colours, sun and moon for any minute of the day
-    2. Hero     the time dial, and the small views of each room
+    1. Sky      colours, sun, moon and lake reflections for any minute of the day
+    2. Hero     the time dial, and the small views of each room type
     3. Header   solid background after the hero, mobile menu
     4. Dates    linked date fields, the request bar in the hero
     5. Form     sends the request without reloading the page
@@ -18,25 +18,24 @@
   const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
 
   /* ======================================================================
-     1. SKY
+     1. SKY & LAKE WATER PALETTE
      Each row is a moment in the day. Colours between rows are blended.
-     To change the look of a time of day, edit its row.
      ====================================================================== */
   const SKY = [
-    //  minute   top        middle     low        haze       ridge      sun        glow (r, g, b, alpha)   stars
-    [     0, '#050913', '#0a1230', '#17244a', '#243564', '#050b14', '#dfe6ff', [140, 165, 255, .22], 1   ],  // midnight
-    [   285, '#0b1335', '#26346a', '#6a5e98', '#7d71a5', '#0a1020', '#e3e6ff', [170, 150, 230, .30], .85 ],  // 4:45 first light
-    [   345, '#1f2f68', '#6f5a9a', '#e98d7c', '#dc9ba6', '#101a30', '#ffcf98', [255, 160, 120, .55], .25 ],  // 5:45 dawn
-    [   385, '#33538d', '#a58bb2', '#ffbd88', '#f0b9a6', '#12242c', '#ffeec6', [255, 205, 150, .55], 0   ],  // 6:25 sunrise
-    [   510, '#2d68b3', '#6ea2d6', '#cde0ea', '#d6e5e5', '#163d2f', '#fffbe6', [255, 246, 214, .35], 0   ],  // 8:30 morning
-    [   720, '#1b57aa', '#3d84ce', '#a6d0ec', '#bad9e6', '#14402f', '#fffdf0', [255, 255, 232, .25], 0   ],  // noon
-    [   930, '#2761af', '#5993ce', '#bbd4e0', '#d2dbd3', '#193e2d', '#fff7dc', [255, 240, 200, .30], 0   ],  // 3:30 afternoon
-    [  1050, '#2b4f93', '#8a9fc4', '#f4c98a', '#efc79c', '#17302d', '#ffe2a0', [255, 200, 120, .50], 0   ],  // 5:30 golden hour
-    [  1100, '#2a3a78', '#bd6889', '#ff9a58', '#e8929a', '#10162e', '#ffc27a', [255, 140,  90, .60], 0   ],  // 6:20 sunset
-    [  1150, '#161f4d', '#5a3f86', '#d86f7c', '#b4708f', '#0d1328', '#ff9a7a', [230, 110, 130, .45], .3  ],  // 7:10 dusk
-    [  1215, '#0d1438', '#2a2f66', '#5b4f92', '#6a5f96', '#080d1e', '#ff9a7a', [160, 120, 200, .30], .75 ],  // 8:15 twilight
-    [  1320, '#060a1c', '#0c1634', '#17264c', '#243564', '#050b14', '#dfe6ff', [140, 165, 255, .22], 1   ],  // 10 pm night
-    [  1440, '#050913', '#0a1230', '#17244a', '#243564', '#050b14', '#dfe6ff', [140, 165, 255, .22], 1   ],  // back to midnight
+    //  minute   top        middle     low        haze       water      sun        glow (r, g, b, alpha)   stars
+    [     0, '#040a16', '#091533', '#15274d', '#1f3763', '#040e18', '#dfe6ff', [140, 165, 255, .24], 1   ],  // midnight
+    [   285, '#0a1538', '#22386e', '#65629c', '#7776a8', '#081726', '#e3e6ff', [170, 155, 235, .32], .85 ],  // 4:45 first light
+    [   345, '#1d326b', '#6a609e', '#ea927e', '#dea3ac', '#0d2336', '#ffcf98', [255, 165, 125, .56], .25 ],  // 5:45 dawn
+    [   385, '#2e5591', '#9e92ba', '#ffc18c', '#f0c0ab', '#0f3345', '#ffeec6', [255, 205, 150, .56], 0   ],  // 6:25 sunrise
+    [   510, '#2568b5', '#68a7db', '#c7e3ed', '#cfe8ed', '#10495e', '#fffbe6', [255, 246, 214, .36], 0   ],  // 8:30 morning
+    [   720, '#1658ad', '#3889d4', '#9ed3f0', '#b3dfed', '#12536b', '#fffdf0', [255, 255, 232, .26], 0   ],  // noon
+    [   930, '#2262b2', '#5298d4', '#b4d8e8', '#c7e0e6', '#104a5e', '#fff7dc', [255, 240, 200, .32], 0   ],  // 3:30 afternoon
+    [  1050, '#244b8a', '#7e9ec7', '#f4c98a', '#edd0a3', '#0d3644', '#ffe2a0', [255, 200, 120, .52], 0   ],  // 5:30 golden hour
+    [  1100, '#243878', '#b8688c', '#ff9a58', '#e6989f', '#0b2438', '#ffc27a', [255, 145,  95, .62], 0   ],  // 6:20 sunset
+    [  1150, '#131f4d', '#54418a', '#d47180', '#ad7494', '#081b2e', '#ff9a7a', [230, 115, 135, .46], .3  ],  // 7:10 dusk
+    [  1215, '#0b1538', '#253269', '#545396', '#626399', '#061324', '#ff9a7a', [160, 125, 205, .32], .75 ],  // 8:15 twilight
+    [  1320, '#050b1f', '#0a1838', '#15294f', '#1f3763', '#040e18', '#dfe6ff', [140, 165, 255, .24], 1   ],  // 10 pm night
+    [  1440, '#040a16', '#091533', '#15274d', '#1f3763', '#040e18', '#dfe6ff', [140, 165, 255, .24], 1   ],  // back to midnight
   ];
 
   const toRGB = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
@@ -54,7 +53,7 @@
     while (i < KEYS.length - 2 && m >= KEYS[i + 1].minute) i++;
     const a = KEYS[i], b = KEYS[i + 1];
     let t = (m - a.minute) / (b.minute - a.minute);
-    t = t * t * (3 - 2 * t);   // ease between the two moments
+    t = t * t * (3 - 2 * t);
     return {
       top: mix(a.top, b.top, t), mid: mix(a.mid, b.mid, t), low: mix(a.low, b.low, t),
       haze: mix(a.haze, b.haze, t), ridge: mix(a.ridge, b.ridge, t), sun: mix(a.sun, b.sun, t),
@@ -62,22 +61,17 @@
     };
   }
 
-  /* Sun and moon travel along an ellipse. Sunrise is at 6:10 on the left,
-     sunset at 18:10 on the right, and the moon is always opposite the sun.
-     g = { cx, rx, hy, ry }: centre, half-width, horizon height and arc height,
-     all as fractions of the scene. */
   function bodies(minute, g) {
     const phi = Math.PI - (Math.PI * (wrap(minute) - 370)) / 720;
     const s = Math.sin(phi), c = Math.cos(phi);
     return {
       sun:  { x: g.cx + g.rx * c, y: g.hy - g.ry * s },
       moon: { x: g.cx - g.rx * c, y: g.hy + g.ry * s },
-      scale: 1 + 0.3 * (1 - clamp(s, 0, 1)),      // the sun looks larger near the horizon
+      scale: 1 + 0.3 * (1 - clamp(s, 0, 1)),
       night: clamp((0.06 - s) / 0.28, 0, 1),
     };
   }
 
-  /* Writes the sky for one minute onto an element as CSS variables. */
   function paint(el, minute, g) {
     const p = paletteAt(minute), b = bodies(minute, g), st = el.style;
     st.setProperty('--sky-1', rgb(p.top));
@@ -87,7 +81,7 @@
     st.setProperty('--ridge', rgb(p.ridge));
     st.setProperty('--sun', rgb(p.sun));
     st.setProperty('--glow', `rgba(${p.glow.slice(0, 3).map(Math.round).join(',')},${p.glow[3].toFixed(3)})`);
-    st.setProperty('--moon-glow', `rgba(150,175,255,${(0.26 * b.night).toFixed(3)})`);
+    st.setProperty('--moon-glow', `rgba(150,175,255,${(0.28 * b.night).toFixed(3)})`);
     st.setProperty('--moon-o', (0.22 + 0.78 * b.night).toFixed(3));
     st.setProperty('--stars', p.stars.toFixed(3));
     st.setProperty('--sx', b.sun.x.toFixed(4));
@@ -113,7 +107,6 @@
   const liveScene = $('.scene[data-scene="live"]');
   const dial = $('[data-dial]');
 
-  // The "A day here" list doubles as the caption under the dial.
   const moments = $$('.moment').map((el) => ({
     minute: Number(el.dataset.minutes), el,
     title: $('h3', el).textContent.trim(),
@@ -126,8 +119,7 @@
   };
   moments.forEach((m) => m.el.style.setProperty('--dot', rgb(paletteAt(m.minute).mid)));
 
-  // Each room's window shows its own hour.
-  const VIEW = { cx: 0.5, rx: 0.36, hy: 0.64, ry: 0.36 };
+  const VIEW = { cx: 0.5, rx: 0.36, hy: 0.68, ry: 0.36 };
   $$('.scene[data-scene="static"]').forEach((el) => {
     const [h, m] = (el.dataset.time || '12:00').split(':').map(Number);
     paint(el, h * 60 + m, VIEW);
@@ -159,18 +151,17 @@
 
     let current = 0, lastMoment = null, raf = 0;
 
-    // The sun passes below the headline, and sets at the ridge line.
+    // Sun sets at the lake shoreline (hy = 0.72)
     const geometry = () => {
       const box = stage.getBoundingClientRect();
       const titleBottom = title.getBoundingClientRect().bottom - box.top;
       const radius = (sunEl ? sunEl.offsetWidth : 80) / 2;
-      const hy = 0.64;
+      const hy = 0.72;
       const apex = clamp((titleBottom + radius * 1.4 + 20) / box.height, 0.34, hy - 0.1);
       return { cx: 0.56, rx: 0.385, hy, ry: hy - apex };
     };
     let geom = geometry();
 
-    // The slider track shows the colour of the sky at every hour.
     const stops = [];
     for (let h = 0; h <= 24; h++) {
       stops.push(`${rgb(mix(paletteAt(h * 60).mid, [255, 255, 255], 0.22))} ${((h * 60) / 1435 * 100).toFixed(2)}%`);
@@ -236,7 +227,6 @@
     if ('ResizeObserver' in window) new ResizeObserver(refresh).observe(stage);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(refresh);
 
-    // First paint, then one sweep from first light to the hotel's local time.
     if (now.forced || reduceMotion) {
       render(now.minute);
       liveScene.classList.add('is-ready');
@@ -287,16 +277,22 @@
     if (form && !form.hidden) setTimeout(() => form.elements.name.focus({ preventScroll: true }), reduceMotion ? 0 : 700);
   };
 
-  // Check-out can never be on or before check-in.
   const addDay = (iso, n) => {
     const d = new Date(`${iso}T00:00:00Z`);
     d.setUTCDate(d.getUTCDate() + n);
     return d.toISOString().slice(0, 10);
   };
+  const dateParts = new Intl.DateTimeFormat('en', {
+    timeZone: hero ? hero.dataset.tz || 'UTC' : 'UTC',
+    year: 'numeric', month: '2-digit', day: '2-digit',
+  }).formatToParts(new Date());
+  const today = `${dateParts.find((p) => p.type === 'year').value}-${dateParts.find((p) => p.type === 'month').value}-${dateParts.find((p) => p.type === 'day').value}`;
   const linkDates = (inEl, outEl) => {
-    if (!inEl || !outEl || !inEl.min) return;
+    if (!inEl || !outEl) return;
+    inEl.min = today;
+    outEl.min = today;
     const sync = () => {
-      const min = addDay(inEl.value || inEl.min, 1);
+      const min = addDay(inEl.value || today, 1);
       outEl.min = min;
       if (inEl.value && (!outEl.value || outEl.value < min)) outEl.value = min;
     };
@@ -308,7 +304,7 @@
   if (quick) {
     linkDates(quick.elements.checkin, quick.elements.checkout);
     quick.addEventListener('submit', (e) => {
-      if (!form) return;           // without the form on the page, let the browser handle it
+      if (!form) return;
       e.preventDefault();
       showForm();
       ['checkin', 'checkout', 'guests'].forEach((name) => {
@@ -329,7 +325,6 @@
 
   /* ======================================================================
      5. REQUEST FORM
-     The server checks every field. This code only shows what it reports.
      ====================================================================== */
   if (form) {
     const status = $('[data-status]', form);
@@ -372,7 +367,7 @@
           credentials: 'same-origin',
         });
         let data = null;
-        try { data = await res.json(); } catch (err) { /* the server sent something else */ }
+        try { data = await res.json(); } catch (err) { /* ignore */ }
 
         if (res.ok && data && data.ok) {
           $('[data-sent-email]', sent).textContent = data.email || '';
